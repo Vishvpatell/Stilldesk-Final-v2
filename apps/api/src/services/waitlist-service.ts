@@ -2,7 +2,7 @@ import { AppError } from "../lib/errors";
 import { maskEmail } from "../lib/text";
 import { newToken, sha256, signToken, verifyToken } from "../lib/tokens";
 import type { FeedbackBody, SurveyAnswers, WaitlistBody } from "../schemas";
-import type { EntryRecord, Logger, Mailer, WaitlistRepo } from "./types";
+import { DuplicateEmailError, type EntryRecord, type Logger, type Mailer, type WaitlistRepo } from "./types";
 
 const DAY = 86_400_000;
 export type ServiceConfig = {
@@ -38,7 +38,7 @@ export class WaitlistService {
       try {
         rec = await this.repo.create({ email: input.email, name: input.name, source: input.source, consentTextVersion: input.consentTextVersion, consentAt: this.now(), confirmTokenHash: t.hash, confirmTokenExpiresAt: t.expires });
       } catch (e) {
-        if (e instanceof (await import("./types")).DuplicateEmailError) {
+        if (e instanceof DuplicateEmailError) {
           const again = await this.repo.findByEmail(input.email);
           if (again) return this.existing(again, input);
         }
