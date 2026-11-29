@@ -51,7 +51,7 @@ const app = createApp({
 // Keep a listener for local development and traditional Node hosting.
 export default app;
 
-if (process.env.VERCEL !== "1" && process.env.NETLIFY !== "true") {
+if (process.env.VERCEL !== "1" && process.env.NETLIFY !== "true" && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
   const server = app.listen(env.PORT, () => log.info({ port: env.PORT, env: env.NODE_ENV }, "Stilldesk API listening"));
 
   const shutdown = (signal: string) => {
