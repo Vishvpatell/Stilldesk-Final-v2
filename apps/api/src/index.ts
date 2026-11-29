@@ -47,11 +47,11 @@ const app = createApp({
   emailStatus: env.EMAIL_MODE === "console" ? "console" : env.emailConfigured ? "configured" : "not_configured",
 });
 
-// Vercel runs the exported Express app as a Function. Keep a listener for local
-// development and traditional Node hosting.
+// Vercel and Netlify run the exported Express app as serverless Functions.
+// Keep a listener for local development and traditional Node hosting.
 export default app;
 
-if (process.env.VERCEL !== "1") {
+if (process.env.VERCEL !== "1" && process.env.NETLIFY !== "true") {
   const server = app.listen(env.PORT, () => log.info({ port: env.PORT, env: env.NODE_ENV }, "Stilldesk API listening"));
 
   const shutdown = (signal: string) => {
