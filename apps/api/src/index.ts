@@ -8,36 +8,61 @@ import { createMailer } from "./services/email";
 import { WaitlistService } from "./services/waitlist-service";
 import { createLimiters } from "./routes";
 
-// 1. Validate configuration FIRST, with a clear message that names variables (never values).
+// Vercel supplies the environment variables at function runtime. Fail closed if any
+// required setting is missing; never log secret values.
 const result = loadEnv(process.env);
 if (!result.ok) {
-  console.error(formatEnvProblems(result.problems));
-  process.exit(1);
+  const message = formatEnvProblems(result.problems);
+  console.error(message);
+  throw new Error(message);
 }
+
 const env = result.env;
 const log = createLogger(env.isProduction ? "info" : "debug");
 
-if (!env.emailConfigured) log.warn({}, "Email is NOT configured (RESEND_API_KEY / EMAIL_FROM). Sign-ups will answer 503 until it is.");
-if (env.EMAIL_MODE === "console") log.warn({}, "EMAIL_MODE=console: emails are printed to this log, not sent. Development only.");
+if (!env.emailConfigured) {
+  log.warn({}, "Email is NOT configured (RESEND_API_KEY / EMAIL_FROM). Sign-ups will answer 503 until it is.");
+}
+if (env.EMAIL_MODE === "console") {
+  log.warn({}, "EMAIL_MODE=console: emails are printed to this log, not sent. Development only.");
+}
 
-// 2. Wire everything together.
 const mailer = createMailer(env, log);
-const service = new WaitlistService(createPrismaRepo(prisma), mailer, { siteUrl: env.SITE_URL, apiUrl: env.apiUrl, tokenSecret: env.TOKEN_SECRET }, log);
+const service = new WaitlistService(
+  createPrismaRepo(prisma),
+  mailer,
+  { siteUrl: env.SITE_URL, apiUrl: env.apiUrl, tokenSecret: env.TOKEN_SECRET },
+  log,
+);
+
 const app = createApp({
-  env, log, limiters: createLimiters(),
+  env,
+  log,
+  limiters: createLimiters(),
   controller: createController(service, { siteUrl: env.SITE_URL }),
-  checkDb: async () => { await prisma.$runCommandRaw({ ping: 1 }); return true; },
+  checkDb: async () => {
+    await prisma.$runCommandRaw({ ping: 1 });
+    return true;
+  },
   emailStatus: env.EMAIL_MODE === "console" ? "console" : env.emailConfigured ? "configured" : "not_configured",
 });
 
-const server = app.listen(env.PORT, () => log.info({ port: env.PORT, env: env.NODE_ENV }, "Stilldesk API listening"));
+// Vercel detects this default export and runs the Express app as a Function.
+// Keep the listener only for local development and traditional Node hosting.
+export default app;
 
-// 3. Shut down cleanly; never crash silently.
-const shutdown = (signal: string) => {
-  log.info({ signal }, "shutting down");
-  server.close(() => void prisma.$disconnect().finally(() => process.exit(0)));
-  setTimeout(() => process.exit(1), 10_000).unref();
-};
-process.on("SIGTERM", () => shutdown("SIGTERM"));
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("unhandledRejection", (reason) => log.error({ err: reason instanceof Error ? reason.name : "unknown" }, "unhandled rejection"));
+if (process.env.VERCEL !== "1") {
+  const server = app.listen(env.PORT, () => log.info({ port: env.PORT, env: env.NODE_ENV }, "Stilldesk API listening"));
+
+  const shutdown = (signal: string) => {
+    log.info({ signal }, "shutting down");
+    server.close(() => void prisma.$disconnect().finally(() => process.exit(0)));
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("unhandledRejection", (reason) =>
+    log.error({ err: reason instanceof Error ? reason.name : "unknown" }, "unhandled rejection"),
+  );
+}
