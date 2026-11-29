@@ -3,6 +3,7 @@
 // Use `npm run db:push` (migrations are not used with MongoDB). MongoDB Atlas needs a replica set (Atlas has one).
 generator client {
   provider = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-1.0.x"]
 }
 
 datasource db {
@@ -11,21 +12,22 @@ datasource db {
 }
 
 model WaitlistEntry {
-  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
-  email                 String    @unique
-  name                  String
-  source                String?
-  consent               Boolean
-  consentAt             DateTime
-  consentTextVersion    String
-  confirmTokenHash      String?
-  confirmTokenExpiresAt DateTime?
-  confirmedAt           DateTime?
-  unsubscribedAt        DateTime?
-  survey                Json?
-  betaOptIn             Boolean?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  id                       String    @id @default(auto()) @map("_id") @db.ObjectId
+  email                    String    @unique
+  name                     String
+  source                   String?
+  consent                  Boolean
+  consentAt                DateTime
+  consentTextVersion       String
+  confirmTokenHash         String?
+  confirmTokenExpiresAt    DateTime?
+  confirmationEmailSentAt  DateTime?
+  confirmedAt              DateTime?
+  unsubscribedAt           DateTime?
+  survey                   Json?
+  betaOptIn                Boolean?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
 
   @@index([confirmedAt])
   @@index([createdAt])

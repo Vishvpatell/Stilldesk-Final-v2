@@ -8,6 +8,8 @@ export type EntryRecord = {
   unsubscribedAt: Date | null;
   confirmTokenHash: string | null;
   confirmTokenExpiresAt: Date | null;
+  /** Timestamp of a successfully accepted confirmation email; absent on legacy records. */
+  confirmationEmailSentAt?: Date | null;
 };
 
 export class DuplicateEmailError extends Error {
@@ -20,8 +22,10 @@ export interface WaitlistRepo {
   findById(id: string): Promise<EntryRecord | null>;
   /** Must throw DuplicateEmailError if the email already exists (unique index). */
   create(d: { email: string; name: string; source: string; consentTextVersion: string; consentAt: Date; confirmTokenHash: string; confirmTokenExpiresAt: Date }): Promise<EntryRecord>;
-  /** Re-consent and fresh token for an existing, unconfirmed (or previously unsubscribed) entry. Clears confirmed/unsubscribed state. */
+  /** Re-consent and fresh token for an existing, unconfirmed (or previously unsubscribed) entry. */
   resetForResend(id: string, d: { name: string; consentTextVersion: string; consentAt: Date; confirmTokenHash: string; confirmTokenExpiresAt: Date }): Promise<void>;
+  /** Record only after the email provider accepted the confirmation message. */
+  markConfirmationEmailSent?(id: string, at: Date): Promise<void>;
   /** Mark confirmed and clear the token. */
   confirm(id: string, at: Date): Promise<void>;
   setUnsubscribed(id: string, at: Date): Promise<void>;

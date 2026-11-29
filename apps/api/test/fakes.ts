@@ -13,18 +13,22 @@ export class MemoryRepo implements WaitlistRepo {
   async create(d: Parameters<WaitlistRepo["create"]>[0]) {
     this.guard();
     if (this.entries.some((e) => e.email === d.email)) throw new DuplicateEmailError();
-    const rec = { id: `id${++this.n}`, email: d.email, name: d.name, confirmedAt: null, unsubscribedAt: null, confirmTokenHash: d.confirmTokenHash, confirmTokenExpiresAt: d.confirmTokenExpiresAt, consentAt: d.consentAt };
+    const rec = { id: `id${++this.n}`, email: d.email, name: d.name, confirmedAt: null, unsubscribedAt: null, confirmTokenHash: d.confirmTokenHash, confirmTokenExpiresAt: d.confirmTokenExpiresAt, confirmationEmailSentAt: null, consentAt: d.consentAt };
     this.entries.push(rec);
     return rec;
   }
   async resetForResend(id: string, d: Parameters<WaitlistRepo["resetForResend"]>[1]) {
     this.guard();
     const e = this.entries.find((x) => x.id === id)!;
-    Object.assign(e, { name: d.name, confirmTokenHash: d.confirmTokenHash, confirmTokenExpiresAt: d.confirmTokenExpiresAt, confirmedAt: null, unsubscribedAt: null });
+    Object.assign(e, { name: d.name, confirmTokenHash: d.confirmTokenHash, confirmTokenExpiresAt: d.confirmTokenExpiresAt, confirmationEmailSentAt: null, confirmedAt: null, unsubscribedAt: null });
   }
-  async confirm(id: string, at: Date) { this.guard(); Object.assign(this.entries.find((x) => x.id === id)!, { confirmedAt: at, confirmTokenHash: null, confirmTokenExpiresAt: null }); }
-  async setUnsubscribed(id: string, at: Date) { this.guard(); this.entries.find((x) => x.id === id)!.unsubscribedAt = at; }
-  async saveSurvey(id: string, survey: SurveyAnswers, beta: boolean | null) { this.guard(); Object.assign(this.entries.find((x) => x.id === id)!, { survey, betaOptIn: beta }); }
+  async markConfirmationEmailSent(id: string, at: Date) {
+    this.guard();
+    this.entries.find((e) => e.id === id)!.confirmationEmailSentAt = at;
+  }
+  async confirm(id: string, at: Date) { this.guard(); Object.assign(this.entries.find((e) => e.id === id)!, { confirmedAt: at, confirmTokenHash: null, confirmTokenExpiresAt: null }); }
+  async setUnsubscribed(id: string, at: Date) { this.guard(); this.entries.find((e) => e.id === id)!.unsubscribedAt = at; }
+  async saveSurvey(id: string, survey: SurveyAnswers, beta: boolean | null) { this.guard(); Object.assign(this.entries.find((e) => e.id === id)!, { survey, betaOptIn: beta }); }
   async createFeedback(d: { message: string; contact: string | null }) { this.guard(); this.feedback.push(d); }
 }
 
