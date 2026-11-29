@@ -11,21 +11,22 @@ datasource db {
 }
 
 model WaitlistEntry {
-  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
-  email                 String    @unique
-  name                  String
-  source                String?
-  consent               Boolean
-  consentAt             DateTime
-  consentTextVersion    String
-  confirmTokenHash      String?
-  confirmTokenExpiresAt DateTime?
-  confirmedAt           DateTime?
-  unsubscribedAt        DateTime?
-  survey                Json?
-  betaOptIn             Boolean?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  id                       String    @id @default(auto()) @map("_id") @db.ObjectId
+  email                    String    @unique
+  name                     String
+  source                   String?
+  consent                  Boolean
+  consentAt                DateTime
+  consentTextVersion       String
+  confirmTokenHash         String?
+  confirmTokenExpiresAt    DateTime?
+  confirmationEmailSentAt  DateTime?
+  confirmedAt              DateTime?
+  unsubscribedAt           DateTime?
+  survey                   Json?
+  betaOptIn                Boolean?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
 
   @@index([confirmedAt])
   @@index([createdAt])
