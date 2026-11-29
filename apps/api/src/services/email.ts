@@ -34,7 +34,7 @@ export function createResendMailer(env: Env): Mailer {
 }
 
 /** Development only (refused in production): prints links to the server console instead of emailing. Clearly not real email. */
-export function createConsoleMailer(env: Env, log: Logger): Mailer {
+export function createConsoleMailer(_env: Env, log: Logger): Mailer {
   const note = (what: string, url: string) => log.info({ devEmail: what, url }, "EMAIL_MODE=console: no email was sent. Open this link yourself");
   return {
     configured: true,
