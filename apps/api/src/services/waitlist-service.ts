@@ -117,10 +117,15 @@ export class WaitlistService {
   private async sendConfirmation(rec: EntryRecord, name: string, token: string) {
     try {
       await this.mailer.sendConfirmation(rec.email, { name, confirmUrl: `${this.cfg.apiUrl}/v1/waitlist/confirm?token=${token}` });
-      await this.repo.markConfirmationEmailSent?.(rec.id, this.now());
     } catch (e) {
       this.log.error({ entryId: rec.id, err: errName(e) }, "confirmation email failed");
       throw new AppError("UNAVAILABLE", "We couldn't send the confirmation email. Please try again in a moment.");
+    }
+    // Email was accepted; a timestamp-write failure must not tell the visitor the send itself failed.
+    try {
+      await this.repo.markConfirmationEmailSent?.(rec.id, this.now());
+    } catch (e) {
+      this.log.warn({ entryId: rec.id, err: errName(e) }, "confirmation email sent but cooldown timestamp could not be saved");
     }
   }
 }
