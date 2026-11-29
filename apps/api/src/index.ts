@@ -8,8 +8,8 @@ import { createMailer } from "./services/email";
 import { WaitlistService } from "./services/waitlist-service";
 import { createLimiters } from "./routes";
 
-// Vercel supplies the environment variables at function runtime. Fail closed if any
-// required setting is missing; never log secret values.
+// Vercel supplies environment variables at function runtime. Fail closed if required
+// configuration is missing, and never log secret values.
 const result = loadEnv(process.env);
 if (!result.ok) {
   const message = formatEnvProblems(result.problems);
@@ -47,8 +47,8 @@ const app = createApp({
   emailStatus: env.EMAIL_MODE === "console" ? "console" : env.emailConfigured ? "configured" : "not_configured",
 });
 
-// Vercel detects this default export and runs the Express app as a Function.
-// Keep the listener only for local development and traditional Node hosting.
+// Vercel runs the exported Express app as a Function. Keep a listener for local
+// development and traditional Node hosting.
 export default app;
 
 if (process.env.VERCEL !== "1") {
