@@ -2,15 +2,15 @@ import { AppError } from "../lib/errors";
 import { maskEmail } from "../lib/text";
 import { newToken, sha256, signToken, verifyToken } from "../lib/tokens";
 import type { FeedbackBody, SurveyAnswers, WaitlistBody } from "../schemas";
-import { DuplicateEmailError, type EntryRecord, type Logger, type Mailer, type WaitlistRepo } from "./types";
+import type { EntryRecord, Logger, Mailer, WaitlistRepo } from "./types";
 
 const DAY = 86_400_000;
 export type ServiceConfig = {
   siteUrl: string;
   apiUrl: string;
   tokenSecret: string;
-  confirmTtlMs?: number;     // default 7 days (docs/11)
-  resendCooldownMs?: number; // default 60 s: stops anyone from mail-bombing an address
+  confirmTtlMs?: number;
+  resendCooldownMs?: number;
   now?: () => Date;
 };
 export type ConfirmResult = { status: "ok"; surveyToken: string } | { status: "expired" } | { status: "invalid" };
@@ -26,9 +26,9 @@ export class WaitlistService {
     this.now = cfg.now ?? (() => new Date());
   }
 
-  /** Always resolves the same `{ ok: true }` for real, duplicate and bot sign-ups: it never reveals if an email exists. */
+  /** Same success response for real, duplicate and bot sign-ups; never reveals if an email exists. */
   async join(input: WaitlistBody): Promise<{ ok: true }> {
-    if (input.company_website) return { ok: true }; // honeypot: look successful, save nothing
+    if (input.company_website) return { ok: true };
     if (!this.mailer.configured) throw new AppError("UNAVAILABLE", "Sign-ups are temporarily unavailable. Please try again later.");
 
     const existing = await this.repo.findByEmail(input.email);
@@ -38,7 +38,7 @@ export class WaitlistService {
       try {
         rec = await this.repo.create({ email: input.email, name: input.name, source: input.source, consentTextVersion: input.consentTextVersion, consentAt: this.now(), confirmTokenHash: t.hash, confirmTokenExpiresAt: t.expires });
       } catch (e) {
-        if (e instanceof DuplicateEmailError) { // two sign-ups raced: treat the loser as an existing entry
+        if (e instanceof (await import("./types")).DuplicateEmailError) {
           const again = await this.repo.findByEmail(input.email);
           if (again) return this.existing(again, input);
         }
@@ -51,12 +51,13 @@ export class WaitlistService {
   }
 
   private async existing(rec: EntryRecord, input: WaitlistBody): Promise<{ ok: true }> {
-    if (rec.confirmedAt && !rec.unsubscribedAt) return { ok: true }; // already on the list: send nothing
-    const issuedAt = rec.confirmTokenExpiresAt ? rec.confirmTokenExpiresAt.getTime() - this.ttl : null;
-    if (!rec.unsubscribedAt && issuedAt !== null && this.now().getTime() - issuedAt < this.cooldown) return { ok: true }; // too soon to resend
+    if (rec.confirmedAt && !rec.unsubscribedAt) return { ok: true };
+    const lastSent = rec.confirmationEmailSentAt?.getTime();
+    if (!rec.unsubscribedAt && lastSent !== undefined && this.now().getTime() - lastSent < this.cooldown) return { ok: true };
     const t = this.issue();
     await this.repo.resetForResend(rec.id, { name: input.name, consentTextVersion: input.consentTextVersion, consentAt: this.now(), confirmTokenHash: t.hash, confirmTokenExpiresAt: t.expires });
-    await this.sendConfirmation(rec, input.name, t.token);
+    const refreshed = { ...rec, confirmationEmailSentAt: null };
+    await this.sendConfirmation(refreshed, input.name, t.token);
     return { ok: true };
   }
 
@@ -67,7 +68,7 @@ export class WaitlistService {
     if (!rec.confirmTokenExpiresAt || rec.confirmTokenExpiresAt.getTime() < this.now().getTime()) return { status: "expired" };
     await this.repo.confirm(rec.id, this.now());
     const surveyToken = signToken("survey", rec.id, this.cfg.tokenSecret, { ttlMs: 180 * DAY, now: this.now().getTime() });
-    try { // a failed welcome email never undoes a real confirmation
+    try {
       await this.mailer.sendWelcome(rec.email, {
         name: rec.name,
         surveyUrl: `${this.cfg.siteUrl}/waitlist/survey?token=${surveyToken}`,
@@ -82,7 +83,7 @@ export class WaitlistService {
     if (!v.ok) throw new AppError("TOKEN_INVALID", "That link doesn't look right.");
     const rec = await this.repo.findById(v.id);
     if (!rec) throw new AppError("TOKEN_INVALID", "That link doesn't look right.");
-    if (!rec.unsubscribedAt) await this.repo.setUnsubscribed(rec.id, this.now()); // idempotent
+    if (!rec.unsubscribedAt) await this.repo.setUnsubscribed(rec.id, this.now());
     return { ok: true, email: maskEmail(rec.email) };
   }
 
@@ -91,15 +92,15 @@ export class WaitlistService {
     if (!v.ok) throw new AppError(v.reason === "expired" ? "TOKEN_EXPIRED" : "TOKEN_INVALID", v.reason === "expired" ? "That link has expired." : "That link doesn't look right.");
     const rec = await this.repo.findById(v.id);
     if (!rec) throw new AppError("TOKEN_INVALID", "That link doesn't look right.");
-    await this.repo.saveSurvey(rec.id, answers, answers.betaInterest === undefined ? null : answers.betaInterest === "yes"); // last write wins
+    await this.repo.saveSurvey(rec.id, answers, answers.betaInterest === undefined ? null : answers.betaInterest === "yes");
     return { ok: true };
   }
 
   async feedback(input: FeedbackBody): Promise<{ ok: true }> {
     if (input.company_website) return { ok: true };
-    await this.repo.createFeedback({ message: input.message, contact: input.contact ?? null }); // a DB failure surfaces as an error: no fake success
+    await this.repo.createFeedback({ message: input.message, contact: input.contact ?? null });
     try { await this.mailer.notifyFeedback({ message: input.message, contact: input.contact ?? null }); }
-    catch (e) { this.log.warn({ err: errName(e) }, "feedback notification failed"); } // the message itself is already stored
+    catch (e) { this.log.warn({ err: errName(e) }, "feedback notification failed"); }
     return { ok: true };
   }
 
@@ -116,6 +117,7 @@ export class WaitlistService {
   private async sendConfirmation(rec: EntryRecord, name: string, token: string) {
     try {
       await this.mailer.sendConfirmation(rec.email, { name, confirmUrl: `${this.cfg.apiUrl}/v1/waitlist/confirm?token=${token}` });
+      await this.repo.markConfirmationEmailSent?.(rec.id, this.now());
     } catch (e) {
       this.log.error({ entryId: rec.id, err: errName(e) }, "confirmation email failed");
       throw new AppError("UNAVAILABLE", "We couldn't send the confirmation email. Please try again in a moment.");
