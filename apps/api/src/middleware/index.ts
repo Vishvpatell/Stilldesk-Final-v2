@@ -14,7 +14,7 @@ export const corsAllowList = (origins: string[]) =>
     maxAge: 600,
   });
 
-export const requestId: RequestHandler = (req, res, next) => {
+export const requestId: RequestHandler = (_req, res, next) => {
   const id = randomUUID();
   res.locals.requestId = id;
   res.setHeader("X-Request-Id", id);
