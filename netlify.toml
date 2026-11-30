@@ -1,16 +1,17 @@
 [build]
-  base = "apps/api"
-  command = "npm run build"
-  publish = "public"
-  functions = "netlify/functions"
+  # Build the Next.js website from the monorepo. The API is exposed as Netlify Functions below.
+  base = "apps/web"
+  command = "npm ci && npm ci --prefix ../api && npm --prefix ../api run db:generate && npm run build"
+  publish = ".next"
+  functions = "../api/netlify/functions"
 
 [build.environment]
   NODE_VERSION = "22"
 
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["@prisma/client", "express", "serverless-http"]
-  included_files = ["node_modules/.prisma/client/**"]
+  external_node_modules = ["@prisma/client"]
+  included_files = ["../api/node_modules/.prisma/client/**"]
 
 [[redirects]]
   from = "/health"
@@ -21,11 +22,5 @@
 [[redirects]]
   from = "/v1/*"
   to = "/.netlify/functions/api/v1/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/feedback"
-  to = "/.netlify/functions/api/feedback"
   status = 200
   force = true
