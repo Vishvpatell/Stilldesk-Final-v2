@@ -1,20 +1,17 @@
 [build]
-  # Deploy the Next.js website and the Express API as Netlify Functions.
-  base = "apps/web"
-  command = "npm ci && npm ci --prefix ../api && npm run build"
-  publish = ".next"
-  functions = "../api/netlify/functions"
+  # Deploy only the Express waitlist API here. The public Next.js website remains on Vercel.
+  base = "apps/api"
+  command = "npm ci && npm run build"
+  publish = "public"
+  functions = "netlify/functions"
 
 [build.environment]
   NODE_VERSION = "22"
 
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["@prisma/client"]
-  included_files = ["../api/node_modules/.prisma/client/**"]
-
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
+  external_node_modules = ["@prisma/client", "express", "serverless-http"]
+  included_files = ["node_modules/.prisma/client/**"]
 
 [[redirects]]
   from = "/health"
