@@ -3,7 +3,7 @@
 // Use `npm run db:push` (migrations are not used with MongoDB). MongoDB Atlas needs a replica set (Atlas has one).
 generator client {
   provider = "prisma-client-js"
-  binaryTargets = ["native", "rhel-openssl-1.0.x"]
+  binaryTargets = ["native", "rhel-openssl-1.0.x", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
