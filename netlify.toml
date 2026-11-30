@@ -1,7 +1,7 @@
 [build]
   # Deploy only the Express waitlist API here. The public Next.js website remains on Vercel.
   base = "apps/api"
-  command = "npm ci && npm run build"
+  command = "npm run db:generate && npm run build"
   publish = "public"
   functions = "netlify/functions"
 
