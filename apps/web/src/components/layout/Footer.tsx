@@ -4,7 +4,7 @@ import { isUnresolved, site, value } from "@/config/site.config";
 // Columns and wording from docs/02-sitemap-and-page-specs.md. All footer links point to real pages.
 const cols = [
   { title: "Product", links: [
-    ["How it works", "/#loop"], ["Features", "/#features"], ["Study together", "/#together"],
+    ["How it works", "/#how-it-works"], ["Features", "/#features"],
     ["Free vs Pro", "/#plans"], ["Join the waitlist", "/#waitlist"] ] },
   { title: "Company", links: [
     ["Why Stilldesk", "/#problem"], ["Help and FAQ", "/faq"], ["Send feedback", "/feedback"] ] },

@@ -12,7 +12,7 @@ export default function NotFound() {
         <h1>This page is off.</h1>
         <p className="lead">The lamp is dim here. Let’s get you back to somewhere lit.</p>
       </header>
-      <p><ButtonLink href="/">Go to the home page</ButtonLink> <Link className="link" href="/#loop" style={{ marginLeft: 18 }}>See how it works</Link></p>
+      <p><ButtonLink href="/">Go to the home page</ButtonLink> <Link className="link" href="/#how-it-works" style={{ marginLeft: 18 }}>See how it works</Link></p>
     </article>
   );
 }

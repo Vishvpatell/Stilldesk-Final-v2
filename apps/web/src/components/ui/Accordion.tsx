@@ -14,11 +14,11 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
         return (
           <div className={`acc-item${on ? " on" : ""}`} key={it.q}>
             <h3>
-              <button aria-expanded={on} aria-controls={`${base}-${i}`} onClick={() => setOpen(on ? null : i)}>
+              <button id={`${base}-btn-${i}`} aria-expanded={on} aria-controls={`${base}-${i}`} onClick={() => setOpen(on ? null : i)}>
                 <span>{it.q}</span><i aria-hidden="true" />
               </button>
             </h3>
-            <div className="acc-panel" id={`${base}-${i}`} role="region">
+            <div className="acc-panel" id={`${base}-${i}`} role="region" aria-labelledby={`${base}-btn-${i}`}>
               <div><div className="acc-body">{it.a}</div></div>
             </div>
           </div>

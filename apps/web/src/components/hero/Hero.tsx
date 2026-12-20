@@ -25,7 +25,7 @@ export function Hero() {
           <p className="sub">Stilldesk catches your plan the moment you think of it, hands it back when you reach your desk, and keeps distractions away only while you study.</p>
           <div className="cta">
             <ButtonLink href="/#waitlist">Join the waitlist</ButtonLink>
-            <ButtonLink href="/#loop" variant="text">See how it works</ButtonLink>
+            <ButtonLink href="/#how-it-works" variant="text">See how it works</ButtonLink>
           </div>
           <p className="micro">
             Free to join. People on the list get <EarlyBird />. For college students aged 18 and over. Android first, iPhone later.

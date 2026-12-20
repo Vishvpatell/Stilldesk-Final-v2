@@ -4,23 +4,12 @@ import { LampIcon, type LampState } from "@/components/ui/LampIcon";
 
 // Cards: docs/03 section 6. Chips: At launch / After launch. Demos below are labelled examples, not screenshots.
 const CARDS: [string, "At launch" | "After launch", string][] = [
-  ["Brain-dump bar", "At launch", "One blank bar. Write anything. AI sorts it into tasks."],
-  ["Subjects, with colours", "At launch", "Drag a task to another subject any time. Stilldesk learns from your corrections on your phone."],
-  ["Day planner", "At launch", "Put each task into a time block, from this time to that time. Move it whenever plans change."],
-  ["Today screen", "At launch", "Only today’s plan. Swipe “not today” to move a task to tomorrow with no penalty."],
-  ["Arrival prompt", "At launch", "One notification when you reach your room, by Wi-Fi, location, a time, or a button. Location is optional."],
-  ["Study sessions", "At launch", "Stopwatch by default, timers of 15, 25 or 45 minutes, and a 90-minute deep work mode."],
-  ["Session-only blocking", "At launch", "Blocked only while a session runs. One tap to end it, plus a 5-minute emergency snooze."],
-  ["Breaks and break tags", "At launch", "Tag a break Snack, Scroll, Chat, Rest or Other, or skip. Plan a 10-minute scroll break with no guilt."],
-  ["Stats that stay kind", "At launch", "Today’s time, this week by subject, and your streak. Charts use colour and labels."],
-  ["Forgiving streaks", "At launch", "A day counts at 20 minutes by default. One free freeze day a week. Miss days and you see “Welcome back.”"],
-  ["Your own day reset", "At launch", "Your day ends at 4:00 AM by default, so late sessions are not split in two."],
-  ["Quiet hours", "At launch", "Two notifications a day at most by default. Quiet hours 11 PM to 7 AM."],
-  ["Dark by default", "At launch", "Dark mode, adjustable text size, a one-handed layout."],
-  ["Study rooms", "After launch", "Private groups and public topic rooms. Lit windows, no chat, no rankings."],
-  ["Habit tracker", "After launch", "Simple daily check boxes. No stopwatch, no pressure."],
-  ["Exam mode (Pro)", "After launch", "Add an exam date and subjects. See a countdown and a suggested spread of topics."],
-  ["Sync across devices (Pro)", "After launch", "Keep your plan on more than one phone."],
+  ["AI brain-dump & subjects", "At launch", "Type messy notes; AI sorts tasks by colour-coded subject and learns your edits on-device."],
+  ["Desk arrival nudge", "At launch", "One quiet reminder when you reach your desk via Wi-Fi, optional location, time, or tap."],
+  ["Session-only blocking", "At launch", "Pauses chosen distracting apps only while studying — Phone, Settings, and Clock never lock."],
+  ["Flexible timers & breaks", "At launch", "Stopwatch, presets, or 90-min deep work — plus guilt-free breaks tagged Snack, Scroll, or Rest."],
+  ["Kind streaks & 4 AM reset", "At launch", "20 min counts, 1 free weekly freeze, and a 4:00 AM cutoff so late-night sessions stay intact."],
+  ["Private by default", "At launch", "Tasks and blocking stay on your phone; cloud runs only for AI parsing or optional Pro sync."],
 ];
 
 const TABS = ["Today", "Sessions", "Breaks", "Streaks"] as const;
@@ -112,8 +101,8 @@ export function Features() {
     <section className="ft" id="features" ref={ref} aria-labelledby="ft-h">
       <div className="ft-wrap">
         <p className="eyebrow rv">Features</p>
-        <h2 id="ft-h" className="sec-h rv d1">Everything you need to sit down and study</h2>
-        <p className="lead rv d2">Small, calm tools. Each one does one job.</p>
+        <h2 id="ft-h" className="sec-h rv d1">Calm tools, built for study</h2>
+        <p className="lead rv d2">Try the core screens below, then scan the full kit.</p>
 
         <div className="ft-demo rv">
           <div className="ft-tabs" role="tablist" aria-label="Try a feature">

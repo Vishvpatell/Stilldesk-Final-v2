@@ -13,8 +13,9 @@ export function Problem() {
           ))}
         </h2>
         <div className="body">
-          <p className="rv" style={{ transitionDelay: ".35s" }}>In a lecture or a free period you think: tonight I will do the DBMS assignment, revise physics chapter 3, and buy a notebook. It feels easy.</p>
-          <p className="rv" style={{ transitionDelay: ".55s" }}>Then the walk back happens. By your room, the plan has gone soft. You open your phone “just for a minute,” and an hour disappears.</p>
+          <p className="rv" style={{ transitionDelay: ".35s" }}>Between classes it’s simple: DBMS assignment tonight, physics chapter 3, buy a notebook.</p>
+          <p className="rv" style={{ transitionDelay: ".55s" }}>By the time you reach your desk, the plan is fuzzy. You open your phone “for one minute,” and an hour disappears.</p>
+          <p className="closing rv" style={{ transitionDelay: ".75s" }}>Stilldesk bridges that gap.</p>
         </div>
       </div>
     </section>

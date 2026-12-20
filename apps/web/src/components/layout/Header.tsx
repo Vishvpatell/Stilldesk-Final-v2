@@ -6,11 +6,10 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 // Order and targets come from docs/02-sitemap-and-page-specs.md. "/#id" works from any page.
 export const NAV = [
   { label: "The problem", href: "/#problem" },
-  { label: "How it works", href: "/#loop" },
+  { label: "How it works", href: "/#how-it-works" },
   { label: "Features", href: "/#features" },
   { label: "Free vs Pro", href: "/#plans" },
-  { label: "Study together", href: "/#together" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "FAQ", href: "/faq" },
 ];
 
 export function Header() {

@@ -37,7 +37,7 @@ nav.links a:hover{color:var(--text)}
 .btn:hover{background:#9bacc9}
 .btn.sm{min-height:44px;padding:0 20px;font-size:.95rem}
 .menu-btn{display:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:rgba(18,18,20,.8);color:var(--text);font:500 .95rem var(--font)}
-.menu{position:fixed;inset:0;z-index:70;background:rgba(10,10,11,.97);display:flex;opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.2,.7,.2,1),visibility .45s;flex-direction:column;gap:6px;padding:calc(80px + var(--safe-top)) 24px 32px}
+.menu{position:fixed;inset:0;z-index:70;background:#0A0A0B;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.2,.7,.2,1),visibility .45s;flex-direction:column;gap:6px;padding:calc(80px + var(--safe-top)) 24px 32px}
 .menu.open{opacity:1;visibility:visible}
 .menu a{font-size:1.6rem;font-weight:500;text-decoration:none;padding:12px 0;border-bottom:1px solid var(--border)}
 .menu .close{position:absolute;top:calc(16px + var(--safe-top));right:16px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:none;color:var(--text);font:500 .95rem var(--font)}
@@ -86,7 +86,7 @@ h2{grid-column:1/8;font-size:clamp(1.9rem,4.6vw,3.6rem);line-height:1.08;letter-
   .copy{top:calc(84px + var(--safe-top));transform:none}
   .sub{margin-top:16px;font-size:1rem}.badge{margin-bottom:16px}
   .micro{display:none}.cue{display:none}
-  .lamp-label{right:auto;left:20px}
+  .lamp-label{right:20px;left:auto}
   h2,.body{grid-column:1/-1}
 }
 /* no JS or reduced motion: scene simply lit, nothing scrubbed */

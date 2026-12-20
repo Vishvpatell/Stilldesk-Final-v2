@@ -63,12 +63,13 @@ export function Waitlist() {
           <div className="wl-lamp" aria-hidden="true"><LampIcon /></div>
           <p className="eyebrow">Launching soon on Android</p>
           <h2 id="wl-h" className="wl-h">Be first to sit down.</h2>
-          <p className="lead">We’ll email you the day Stilldesk is ready, with <EarlyBird /> and a 7-day Pro trial. Under a minute. A few emails, never spam.</p>
+          <p className="lead">Get launch-day access with <EarlyBird /> and a 7-day Pro trial. A few emails, never spam.</p>
           <ol className="wl-steps">
-            <li><span>1</span><div><strong>Join.</strong> Your name and email.</div></li>
+            <li><span>1</span><div><strong>Join.</strong> Name and email — under a minute.</div></li>
             <li><span>2</span><div><strong>Confirm.</strong> One email, one click.</div></li>
-            <li><span>3</span><div><strong>Help out.</strong> Optional survey and beta.</div></li>
+            <li><span>3</span><div><strong>Shape it.</strong> Optional 1-minute survey &amp; beta.</div></li>
           </ol>
+          <p className="wl-faq-link"><Link className="link" href="/faq">Have questions? Read the full FAQ</Link></p>
         </div>
 
         <form className="wl-card" onSubmit={onSubmit} noValidate aria-busy={busy}>
